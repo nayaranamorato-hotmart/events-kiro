@@ -1,431 +1,412 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Gastronomia Descomplicada</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      font-family: 'Inter', sans-serif;
-      background: #111;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-    }
-    .phone {
-      width: 100%;
-      max-width: 390px;
-      background: #1a1a1a;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hotmart Club – Feed & Agenda</title>
+<style>
+:root {
+  --green:#00C746; --green-dark:#00a83b; --green-light:#e6faf0;
+  --black:#1a1a1a; --g100:#f5f5f5; --g200:#eeeeee; --g300:#e0e0e0;
+  --g500:#9e9e9e; --g700:#616161;
+  --r:14px; --rs:8px;
+  --sh:0 2px 12px rgba(0,0,0,.08);
+  --shm:0 4px 20px rgba(0,0,0,.12);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:#d0d0d0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:24px 16px}
+.shell{width:375px;height:812px;background:#fff;border-radius:40px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.12);flex-shrink:0}
 
-    /* TOP NAV */
-    .topnav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      background: #1a1a1a;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .topnav-left { display: flex; align-items: center; gap: 12px; }
-    .topnav-logo { display: flex; align-items: center; gap: 8px; }
-    .topnav-brand {
-      font-size: 13px; font-weight: 800; color: #fff;
-      text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2;
-    }
-    .topnav-brand span { display: block; }
-    .topnav-right { display: flex; align-items: center; gap: 14px; }
-    .topnav-icon { color: #fff; cursor: pointer; }
-    .avatar {
-      width: 32px; height: 32px; border-radius: 50%; background: #555;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;
-    }
+/* STATUS BAR */
+.sb{height:44px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;position:relative;z-index:10}
+.sb-time{font-size:15px;font-weight:700}
+.sb-icons{display:flex;gap:6px;align-items:center}
 
-    /* HERO BANNER */
-    .hero-banner {
-      position: relative; margin: 0 16px 20px; border-radius: 14px;
-      overflow: hidden; height: 160px; background: #2a1a0e; cursor: pointer;
-    }
-    .hero-banner img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
-    .hero-banner-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    }
-    .hero-banner-text {
-      font-size: 18px; font-weight: 800; color: #fff; text-align: center; line-height: 1.3;
-    }
-    .hero-banner-text strong { display: block; }
+/* SCREENS */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;background:#fff}
+.screen.active{display:flex}
+.sbody{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
 
-    /* SECTION */
-    .section { padding: 0 16px; margin-bottom: 24px; }
-    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .section-title { font-size: 16px; font-weight: 700; color: #fff; }
-    .section-link {
-      font-size: 13px; color: #aaa; display: flex; align-items: center; gap: 3px; cursor: pointer;
-    }
-    .section-link:hover { color: #fff; }
+/* HEADER */
+.aph{background:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--g200);flex-shrink:0}
+.aph-logo{font-size:16px;font-weight:700;color:var(--black);display:flex;align-items:center;gap:6px}
+.aph-logo b{color:var(--green)}
+.aph-icons{display:flex;gap:16px;align-items:center}
+.aph-icons button{background:none;border:none;cursor:pointer;padding:4px;color:var(--black)}
 
-    /* PRÓXIMOS EVENTOS */
-    .events-scroll {
-      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
-    }
-    .events-scroll::-webkit-scrollbar { display: none; }
-    .event-card {
-      flex-shrink: 0; width: 220px; background: #242424; border-radius: 12px;
-      overflow: hidden; cursor: pointer; transition: transform 0.2s ease; text-decoration: none;
-    }
-    .event-card:active { transform: scale(0.97); }
-    .event-card-img { position: relative; height: 90px; background: #333; overflow: hidden; }
-    .event-card-img img { width: 100%; height: 100%; object-fit: cover; }
-    .event-badge {
-      position: absolute; top: 8px; left: 8px; background: #2a7a2a; color: #fff;
-      font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 5px;
-    }
-    .event-card-body { padding: 10px 12px 12px; }
-    .event-date { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #888; margin-bottom: 4px; }
-    .event-name { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px; line-height: 1.3; }
-    .event-card-footer { display: flex; align-items: center; justify-content: space-between; }
-    .btn-comprar {
-      background: #fff; color: #111; font-size: 12px; font-weight: 700;
-      padding: 6px 14px; border-radius: 7px; border: none; cursor: pointer;
-      font-family: 'Inter', sans-serif;
-    }
-    .btn-comprar:active { opacity: 0.8; }
-    .attendees { display: flex; align-items: center; }
-    .attendee-dot {
-      width: 22px; height: 22px; border-radius: 50%; background: #555;
-      border: 2px solid #242424; margin-left: -6px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; font-size: 9px; color: #ccc;
-    }
-    .attendee-dot:first-child { margin-left: 0; }
-    .attendee-dot img { width: 100%; height: 100%; object-fit: cover; }
-    .attendee-more { font-size: 10px; color: #888; margin-left: 6px; }
+/* FOOTER NAV */
+.fnav{background:#fff;border-top:1px solid var(--g200);display:flex;padding:8px 0 14px;flex-shrink:0}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;background:none;border:none;padding:4px 0;color:var(--g500);font-size:10px;font-weight:500;transition:color .2s;position:relative;font-family:var(--font)}
+.ni.active{color:var(--green)}
+.ni svg{width:22px;height:22px}
+.nbadge{position:absolute;top:2px;right:calc(50% - 18px);width:8px;height:8px;background:#ff3b30;border-radius:50%;border:1.5px solid #fff}
 
-    /* MEUS PRODUTOS */
-    .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .product-card {
-      border-radius: 12px; overflow: hidden; cursor: pointer;
-      transition: transform 0.2s ease; background: #242424; text-decoration: none; display: block;
-    }
-    .product-card:active { transform: scale(0.97); }
-    .product-card-img { height: 130px; background: #333; overflow: hidden; }
-    .product-card-img img { width: 100%; height: 100%; object-fit: cover; }
-    .product-card-body { padding: 8px 10px 10px; }
-    .product-type { font-size: 10px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
-    .product-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; }
+/* ===== TELA 1 FEED ===== */
+.hero{margin:16px;border-radius:var(--r);overflow:hidden;background:linear-gradient(135deg,#1a1a2e,#0f3460);padding:28px 20px;display:flex;flex-direction:column;gap:12px;position:relative;min-height:165px}
+.hero::after{content:'';position:absolute;right:-10px;top:-10px;width:130px;height:130px;background:radial-gradient(circle,rgba(0,199,70,.25) 0%,transparent 70%);pointer-events:none}
+.hero-title{color:#fff;font-size:22px;font-weight:800;line-height:1.2}
+.hero-sub{color:rgba(255,255,255,.65);font-size:13px}
+.hero-cta{background:var(--green);color:#fff;border:none;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;align-self:flex-start;font-family:var(--font)}
+.hero-cta:active{background:var(--green-dark)}
 
-    /* PRODUTOS À VENDA */
-    .sale-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .sale-card {
-      border-radius: 12px; overflow: hidden; cursor: pointer; background: #242424;
-      transition: transform 0.2s ease; text-decoration: none; display: block;
-    }
-    .sale-card:active { transform: scale(0.97); }
-    .sale-card-img { height: 150px; background: #333; overflow: hidden; position: relative; }
-    .sale-card-img img { width: 100%; height: 100%; object-fit: cover; }
-    .lock-badge {
-      position: absolute; top: 8px; left: 8px; width: 28px; height: 28px;
-      background: rgba(0,0,0,0.55); border-radius: 7px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .sale-card-body { padding: 8px 10px 12px; }
-    .sale-type { font-size: 10px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
-    .sale-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 4px; }
-    .sale-price { font-size: 12px; color: #4caf50; font-weight: 600; }
+.sh2{display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px}
+.sh2-t{font-size:16px;font-weight:700;color:var(--black)}
+.sh2-l{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
 
-    /* BOTTOM NAV */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 390px; background: #1a1a1a;
-      border-top: 1px solid #2a2a2a; display: flex; align-items: center;
-      justify-content: space-around; padding: 10px 0 16px; z-index: 50;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; color: #666; font-size: 10px; font-weight: 500; transition: color 0.2s;
-    }
-    .nav-item.active { color: #fff; }
-    .nav-item:hover { color: #ccc; }
+/* Continue card */
+.cc{margin:0 16px 24px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);display:flex;gap:12px;padding:12px;align-items:center}
+.cc-thumb{width:80px;height:60px;border-radius:8px;background:linear-gradient(135deg,#2d3748,#4a5568);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);font-size:28px}
+.cc-info{flex:1}
+.cc-label{font-size:11px;color:var(--g500);margin-bottom:4px}
+.cc-name{font-size:14px;font-weight:600;color:var(--black);margin-bottom:8px}
+.pbar{height:4px;background:var(--g200);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--green);border-radius:2px;width:45%}
 
-    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .fade-in { animation: fadeSlideIn 0.35s ease both; }
-    .bottom-spacer { height: 80px; }
+/* Post card */
+.pc{margin:0 16px 12px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.pc-head{padding:12px 12px 8px;display:flex;align-items:center;justify-content:space-between}
+.pc-author{display:flex;align-items:center;gap:8px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.av-sm{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f093fb,#f5576c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.an{font-size:13px;font-weight:600;color:var(--black)}
+.am{font-size:11px;color:var(--g500)}
+.pbadge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600}
+.bc{background:#fff3cd;color:#856404}
+.bp{background:#e8f5e9;color:#2e7d32}
+.pt{padding:0 12px 10px;font-size:14px;color:var(--g700);line-height:1.5}
+.pimg{width:100%;height:180px;background:linear-gradient(135deg,#232526,#414345);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.2);font-size:48px}
+.preact{padding:8px 12px;display:flex;gap:12px;border-top:1px solid var(--g200)}
+.prb{background:none;border:none;display:flex;align-items:center;gap:4px;font-size:13px;color:var(--g500);cursor:pointer;padding:4px 0;font-family:var(--font)}
+.prb.liked{color:#e91e63}
 
-    /* TOAST */
-    #toast {
-      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(60px);
-      background: #333; color: #fff; padding: 9px 18px; border-radius: 20px;
-      font-size: 13px; font-weight: 500; transition: transform 0.3s ease;
-      z-index: 300; white-space: nowrap; font-family: 'Inter', sans-serif;
-    }
-  </style>
+/* Horiz scroll */
+.hs{overflow-x:auto;padding:0 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-bottom:24px}
+.hs::-webkit-scrollbar{display:none}
+.hsr{display:flex;gap:12px}
+
+/* Product card */
+.prodc{width:150px;flex-shrink:0;background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.prodc-cov{height:90px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;text-align:center;padding:8px;line-height:1.2}
+.c1{background:linear-gradient(135deg,#1a1a2e,#2d3748)}
+.c2{background:linear-gradient(135deg,#0d47a1,#1976d2)}
+.c3{background:linear-gradient(135deg,#1b5e20,#388e3c)}
+.c4{background:linear-gradient(135deg,#4a148c,#7b1fa2)}
+.c5{background:linear-gradient(135deg,#b71c1c,#e53935)}
+.c6{background:linear-gradient(135deg,#e65100,#f57c00)}
+.prodc-info{padding:8px 10px 10px}
+.prodc-type{font-size:10px;color:var(--g500);margin-bottom:2px}
+.prodc-name{font-size:12px;font-weight:600;color:var(--black);line-height:1.3}
+
+/* Agent card */
+.agc{width:140px;flex-shrink:0;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ag-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ag-name{font-size:13px;font-weight:700;color:var(--black)}
+.ag-type{font-size:11px;color:var(--g500)}
+
+/* ===== TELA 2 AGENDA ===== */
+.ag-tabs{display:flex;border-bottom:1px solid var(--g200);flex-shrink:0}
+.ag-tab{flex:1;padding:14px;text-align:center;font-size:14px;font-weight:600;color:var(--g500);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .2s;font-family:var(--font)}
+.ag-tab.active{color:var(--black);border-bottom-color:var(--black)}
+
+.ec{margin:12px 16px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px;border:1px solid var(--g200)}
+.ec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ec-time{font-size:13px;color:var(--g700);font-weight:500;display:flex;align-items:center;gap:6px}
+.ldot{width:8px;height:8px;background:#ff3b30;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ebadge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700}
+.bl{background:#ff3b30;color:#fff}
+.bo{background:#e3f0ff;color:#1565c0}
+.bp2{background:#f3e8ff;color:#7b2d8b}
+
+.ec-comm{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ec-title{font-size:16px;font-weight:700;color:var(--black);line-height:1.3;margin-bottom:12px}
+.ebtn{width:100%;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font)}
+.btn-dk{background:var(--black);color:#fff}
+.btn-dk:active{background:#333}
+.btn-ol{background:#fff;color:var(--black);border:1.5px solid var(--g300)}
+.btn-ol:active{background:var(--g100)}
+.btn-gn{background:var(--green);color:#fff}
+.btn-gn:active{background:var(--green-dark)}
+.ec-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.ec-att{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--g500)}
+
+/* OVERLAY + BOTTOM SHEET */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.show{opacity:1;pointer-events:all}
+.bs{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;z-index:51;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);max-height:90%;overflow-y:auto;scrollbar-width:none}
+.bs::-webkit-scrollbar{display:none}
+.bs.show{transform:translateY(0)}
+.bsh{display:flex;justify-content:center;padding:12px 0 8px}
+.bsh-bar{width:36px;height:4px;background:var(--g300);border-radius:2px}
+.bsc{padding:8px 20px 32px}
+.bs-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bs-date{font-size:14px;color:var(--g700);font-weight:500}
+.bs-title{font-size:20px;font-weight:800;color:var(--black);line-height:1.3;margin-bottom:14px}
+.bs-desc{font-size:14px;color:var(--g700);line-height:1.6;margin-bottom:20px}
+.bs-price{font-size:22px;font-weight:800;color:var(--green);margin-bottom:4px}
+.bs-price-alt{font-size:13px;color:var(--g500);margin-bottom:24px}
+
+/* PAGE LABEL (top of body) */
+.page-label{padding:16px 16px 4px;flex-shrink:0}
+.page-label h1{font-size:24px;font-weight:800;color:var(--black)}
+
+/* MISC */
+.mb6{margin-bottom:24px}
+.divider{height:8px;background:var(--g100)}
+</style>
 </head>
 <body>
-<div class="phone fade-in">
+<div class="shell">
 
-  <!-- TOP NAV -->
-  <nav class="topnav">
-    <div class="topnav-left">
-      <div class="topnav-icon" onclick="showToast('Menu')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
+<!-- ══════════════ TELA 1: FEED ══════════════ -->
+<div class="screen active" id="s-feed">
+  <div class="sb">
+    <span class="sb-time">9:41</span>
+    <div class="sb-icons">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+  <div class="aph">
+    <div class="aph-logo">☰ <b>finmark</b>.academy</div>
+    <div class="aph-icons">
+      <button aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+      <button aria-label="Conquistas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></button>
+    </div>
+  </div>
+  <div class="sbody">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-title">finmark.academy</div>
+      <div class="hero-sub">Sua jornada de crescimento começa aqui</div>
+      <button class="hero-cta">Começar agora</button>
+    </div>
+
+    <!-- Continue -->
+    <div class="sh2"><span class="sh2-t">Continue de onde parou</span><span class="sh2-l">Ver tudo</span></div>
+    <div class="cc">
+      <div class="cc-thumb">▶</div>
+      <div class="cc-info">
+        <div class="cc-label">Maior que a Dificuldade</div>
+        <div class="cc-name">Rotina 360 – Meditação, energia e foco</div>
+        <div class="pbar"><div class="pfill"></div></div>
       </div>
-      <div class="topnav-logo">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-          <rect x="4" y="8" width="20" height="14" rx="2" stroke="white" stroke-width="2"/>
-          <path d="M9 8V6a3 3 0 016 0v2" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          <path d="M10 14h8M10 17h5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-        <div class="topnav-brand">
-          <span>GASTRONOMIA</span>
-          <span>DESCOMPLICADA</span>
+    </div>
+
+    <!-- Comunidades -->
+    <div class="sh2"><span class="sh2-t">Novidades em comunidades</span><span class="sh2-l">Ver tudo ›</span></div>
+    <div class="pc">
+      <div class="pc-head">
+        <div class="pc-author">
+          <div class="av">NP</div>
+          <div><div class="an">Nome da Pessoa</div><div class="am">Creator · 8h</div></div>
         </div>
+        <span class="pbadge bc">Creator</span>
+      </div>
+      <div class="pt">Toda da postagem longa e suficiente para que o post pareça realista. Texto para que cada um deste post seja o suficiente e te inspire de verdade nessa jornada...</div>
+      <div class="pimg">🏋️</div>
+      <div class="preact">
+        <button class="prb liked">❤️ 31</button>
+        <button class="prb">💬 3</button>
+        <button class="prb">↗</button>
       </div>
     </div>
-    <div class="topnav-right">
-      <div class="topnav-icon" onclick="showToast('Buscar')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-        </svg>
+    <div class="pc">
+      <div class="pc-head">
+        <div class="pc-author">
+          <div class="av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">MC</div>
+          <div><div class="an">Nome da Pessoa</div><div class="am">Premium · 2h35</div></div>
+        </div>
+        <span class="pbadge bp">Premium</span>
       </div>
-      <div class="avatar">SM</div>
+      <div class="pt">Toda da postagem longa e suficiente para que o post pareça realista. Textos de postagens com alguma intenção para que o usuário sinta vontade de interagir.</div>
+      <div class="preact">
+        <button class="prb">👍 12</button>
+        <button class="prb">💬 5</button>
+        <button class="prb">↗</button>
+      </div>
     </div>
+    <div class="pc" style="margin-bottom:24px">
+      <div class="pc-head">
+        <div class="pc-author">
+          <div class="av" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">RS</div>
+          <div><div class="an">Nome da Pessoa</div><div class="am">Premium · 17h30</div></div>
+        </div>
+        <span class="pbadge bp">Premium</span>
+      </div>
+      <div class="pt">Texto de postagem motivacional com finalidade de engajar e manter o usuário ativo na comunidade de bem-estar e saúde.</div>
+      <div class="preact">
+        <button class="prb">❤️ 8</button>
+        <button class="prb">💬 1</button>
+      </div>
+    </div>
+
+    <!-- Meus produtos -->
+    <div class="sh2"><span class="sh2-t">Meus produtos</span><span class="sh2-l">Ver tudo ›</span></div>
+    <div class="hs">
+      <div class="hsr">
+        <div class="prodc"><div class="prodc-cov c1">COMBO FIT</div><div class="prodc-info"><div class="prodc-type">Curso Online</div><div class="prodc-name">ComboFit</div></div></div>
+        <div class="prodc"><div class="prodc-cov c2">KIT VIDA FITNESS</div><div class="prodc-info"><div class="prodc-type">Curso Online</div><div class="prodc-name">Kit Vida Fitness – Combo para Treinos</div></div></div>
+        <div class="prodc"><div class="prodc-cov c3">NUTRI PRO</div><div class="prodc-info"><div class="prodc-type">Mentoria</div><div class="prodc-name">Nutrição para Performance</div></div></div>
+        <div class="prodc"><div class="prodc-cov c4">ROTINA 360</div><div class="prodc-info"><div class="prodc-type">Programa</div><div class="prodc-name">Rotina 360 Completo</div></div></div>
+      </div>
+    </div>
+
+    <!-- Explorar -->
+    <div class="sh2"><span class="sh2-t">Explorar novos produtos</span><span class="sh2-l">Ver tudo ›</span></div>
+    <div class="hs">
+      <div class="hsr">
+        <div class="prodc"><div class="prodc-cov c4">ROTINA 360</div><div class="prodc-info"><div class="prodc-type">Curso Online</div><div class="prodc-name">Rotina 360 – meditação, energia...</div></div></div>
+        <div class="prodc"><div class="prodc-cov c5">30 DIAS FITNESS</div><div class="prodc-info"><div class="prodc-type">e-Book</div><div class="prodc-name">30 Dias Fitness: Guia Prático</div></div></div>
+        <div class="prodc"><div class="prodc-cov c6">YOGA FLOW</div><div class="prodc-info"><div class="prodc-type">Curso Online</div><div class="prodc-name">Yoga Flow para Iniciantes</div></div></div>
+      </div>
+    </div>
+
+    <!-- Agentes IA -->
+    <div class="sh2"><span class="sh2-t">Agentes de IA</span><span class="sh2-l">Ver tudo ›</span></div>
+    <div class="hs" style="margin-bottom:16px">
+      <div class="hsr">
+        <div class="agc"><div class="ag-icon" style="background:#e8f5ff">🤖</div><div class="ag-name">CoachFit</div><div class="ag-type">Agente de IA</div></div>
+        <div class="agc"><div class="ag-icon" style="background:#e8ffe8">🥗</div><div class="ag-name">NutriPlanner</div><div class="ag-type">Agente de IA</div></div>
+        <div class="agc"><div class="ag-icon" style="background:#fff3e8">🧘</div><div class="ag-name">ZenMind</div><div class="ag-type">Agente de IA</div></div>
+        <div class="agc"><div class="ag-icon" style="background:#f5e8ff">📊</div><div class="ag-name">FitTrack</div><div class="ag-type">Agente de IA</div></div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <nav class="fnav">
+    <button class="ni active" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Club</button>
+    <button class="ni" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Produtos</button>
+    <button class="ni" style="position:relative" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="nbadge"></span>Comunidade</button>
+    <button class="ni" onclick="go('agenda')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="nbadge"></span>Agenda</button>
+    <button class="ni" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Explorar</button>
   </nav>
-
-  <!-- HERO BANNER -->
-  <div class="hero-banner" onclick="showToast('Abrindo destaque...')">
-    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80" alt="Cozinha" onerror="this.style.display='none'" />
-    <div class="hero-banner-overlay">
-      <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
-        <rect x="4" y="8" width="20" height="14" rx="2" stroke="rgba(255,255,255,0.8)" stroke-width="2"/>
-        <path d="M9 8V6a3 3 0 016 0v2" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <div class="hero-banner-text">
-        Sua vida na cozinha,
-        <strong>descomplicada.</strong>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRÓXIMOS EVENTOS -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">Próximos eventos</div>
-      <div class="section-link" onclick="showToast('Ver todos os eventos')">
-        Todos (3)
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-      </div>
-    </div>
-    <div class="events-scroll">
-
-      <!-- Evento 1 → detalhes.html -->
-      <a class="event-card" href="detalhes.html">
-        <div class="event-card-img">
-          <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=70" alt="Pizza" onerror="this.style.background='#444'" />
-          <div class="event-badge">Em 5 dias</div>
-        </div>
-        <div class="event-card-body">
-          <div class="event-date">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            10 de setembro
-          </div>
-          <div class="event-name">Como fazer Pizza Tradicio...</div>
-          <div class="event-card-footer">
-            <button class="btn-comprar" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='detalhes.html'">Comprar</button>
-            <div class="attendees">
-              <div class="attendee-dot"><img src="https://i.pravatar.cc/30?img=1" alt="" onerror="this.style.display='none'" /></div>
-              <div class="attendee-dot"><img src="https://i.pravatar.cc/30?img=2" alt="" onerror="this.style.display='none'" /></div>
-              <div class="attendee-dot"><img src="https://i.pravatar.cc/30?img=3" alt="" onerror="this.style.display='none'" /></div>
-              <span class="attendee-more">+20</span>
-            </div>
-          </div>
-        </div>
-      </a>
-
-      <!-- Evento 2 -->
-      <div class="event-card" onclick="showToast('Abrindo evento...')">
-        <div class="event-card-img">
-          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=70" alt="Gastronomia" onerror="this.style.background='#444'" />
-          <div class="event-badge">Em 12 dias</div>
-        </div>
-        <div class="event-card-body">
-          <div class="event-date">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            17 de setembro
-          </div>
-          <div class="event-name">Masterclass de Massas...</div>
-          <div class="event-card-footer">
-            <button class="btn-comprar" onclick="event.stopPropagation(); showToast('Comprando...')">Comprar</button>
-            <div class="attendees">
-              <div class="attendee-dot"><img src="https://i.pravatar.cc/30?img=5" alt="" onerror="this.style.display='none'" /></div>
-              <div class="attendee-dot"><img src="https://i.pravatar.cc/30?img=6" alt="" onerror="this.style.display='none'" /></div>
-              <span class="attendee-more">+8</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Evento 3 -->
-      <div class="event-card" onclick="showToast('Abrindo evento...')">
-        <div class="event-card-img">
-          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70" alt="Culinária" onerror="this.style.background='#444'" />
-        </div>
-        <div class="event-card-body">
-          <div class="event-date">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            2 de outubro
-          </div>
-          <div class="event-name">Cozinha Francesa ao Vivo</div>
-          <div class="event-card-footer">
-            <button class="btn-comprar" onclick="event.stopPropagation(); showToast('Comprando...')">Comprar</button>
-            <div class="attendees">
-              <div class="attendee-dot"><img src="https://i.pravatar.cc/30?img=9" alt="" onerror="this.style.display='none'" /></div>
-              <span class="attendee-more">+5</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- MEUS PRODUTOS -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">Meus produtos</div>
-    </div>
-    <div class="products-grid">
-
-      <!-- Produto EVENTO → detalhes.html -->
-      <a class="product-card" href="detalhes.html">
-        <div class="product-card-img">
-          <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=70" alt="Pizza" onerror="this.style.background='#444'" />
-        </div>
-        <div class="product-card-body">
-          <div class="product-type">Evento</div>
-          <div class="product-name">Como fazer Pizza Tradicional Napolitana</div>
-        </div>
-      </a>
-
-      <!-- Produto CURSO ONLINE -->
-      <div class="product-card" onclick="showToast('Abrindo curso...')">
-        <div class="product-card-img">
-          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=70" alt="Gastronomia" onerror="this.style.background='#444'" />
-        </div>
-        <div class="product-card-body">
-          <div class="product-type">Curso Online</div>
-          <div class="product-name">Gastronomia Descomplicada 2.0</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- PRODUTOS À VENDA -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">Produtos à venda</div>
-    </div>
-    <div class="sale-grid">
-
-      <div class="sale-card" onclick="showToast('Abrindo produto...')">
-        <div class="sale-card-img">
-          <img src="https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=400&q=70" alt="Cozinha Italiana" onerror="this.style.background='#444'" />
-          <div class="lock-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-        </div>
-        <div class="sale-card-body">
-          <div class="sale-type">Curso Online</div>
-          <div class="sale-name">Cozinha Italiana</div>
-          <div class="sale-price">R$ 997,00 à vista</div>
-        </div>
-      </div>
-
-      <!-- Evento à venda → detalhes.html -->
-      <a class="sale-card" href="detalhes.html">
-        <div class="sale-card-img">
-          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=70" alt="Cozinha Francesa" onerror="this.style.background='#444'" />
-          <div class="lock-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-        </div>
-        <div class="sale-card-body">
-          <div class="sale-type">Evento</div>
-          <div class="sale-name">Cozinha Francesa na prática</div>
-          <div class="sale-price">R$ 997,00 à vista</div>
-        </div>
-      </a>
-
-      <div class="sale-card" onclick="showToast('Abrindo produto...')">
-        <div class="sale-card-img">
-          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70" alt="Técnicas" onerror="this.style.background='#444'" />
-          <div class="lock-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-        </div>
-        <div class="sale-card-body">
-          <div class="sale-type">Curso Online</div>
-          <div class="sale-name">Técnicas de Chef</div>
-          <div class="sale-price">R$ 497,00 à vista</div>
-        </div>
-      </div>
-
-      <div class="sale-card" onclick="showToast('Abrindo produto...')">
-        <div class="sale-card-img">
-          <img src="https://images.unsplash.com/photo-1493770348161-369560ae357d?w=400&q=70" alt="Confeitaria" onerror="this.style.background='#444'" />
-          <div class="lock-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-        </div>
-        <div class="sale-card-body">
-          <div class="sale-type">Curso Online</div>
-          <div class="sale-name">Confeitaria Artesanal</div>
-          <div class="sale-price">R$ 297,00 à vista</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <div class="bottom-spacer"></div>
-
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <div class="nav-item active">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      Início
-    </div>
-    <div class="nav-item" onclick="showToast('Produtos')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-      Produtos
-    </div>
-    <div class="nav-item" onclick="showToast('Comunidade')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-      Comunidade
-    </div>
-    <div class="nav-item" onclick="showToast('Perfil')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Perfil
-    </div>
-  </nav>
-
 </div>
 
-<div id="toast"></div>
+<!-- ══════════════ TELA 2: AGENDA ══════════════ -->
+<div class="screen" id="s-agenda">
+  <div class="sb">
+    <span class="sb-time">9:41</span>
+    <div class="sb-icons">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+  <div class="aph">
+    <div class="aph-logo">☰ <b>finmark</b>.academy</div>
+    <div class="aph-icons">
+      <button aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+      <button aria-label="Conquistas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></button>
+    </div>
+  </div>
+  <div class="page-label"><h1>Agenda</h1></div>
+  <div class="ag-tabs">
+    <button class="ag-tab active">Próximos (4)</button>
+    <button class="ag-tab">Anteriores</button>
+  </div>
+  <div class="sbody">
+    <!-- Card 1 -->
+    <div class="ec" style="background:#fafafa">
+      <div class="ec-head">
+        <div class="ec-time"><span class="ldot"></span>Acontecendo agora</div>
+        <span class="ebadge bl">Live</span>
+      </div>
+      <div class="ec-comm"><div class="av-sm">CS</div><span style="font-size:13px;color:var(--g700)">Comunidade SaúdeFit</span></div>
+      <div class="ec-title">Rotina saudável: por onde você pode começar de verdade</div>
+      <button class="ebtn btn-dk">Acessar live</button>
+      <div class="ec-foot"><div class="ec-att"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>2.140 ao vivo</div></div>
+    </div>
+    <!-- Card 2 -->
+    <div class="ec">
+      <div class="ec-head">
+        <div class="ec-time">Hoje · 12:00</div>
+        <span class="ebadge bl" style="background:#ff6b6b">Live</span>
+      </div>
+      <div class="ec-comm"><div class="av-sm">CS</div><span style="font-size:13px;color:var(--g700)">Comunidade SaúdeFit</span></div>
+      <div class="ec-title">Programa Saúde Sem Complicação</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="ebtn btn-ol" style="flex:1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Adicionar ao calendário</button>
+        <div class="ec-att" style="flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>5.800</div>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="ec">
+      <div class="ec-head">
+        <div class="ec-time">Amanhã · 16:00</div>
+        <span class="ebadge bo">Evento online</span>
+      </div>
+      <div class="ec-comm"><div class="av-sm" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">EV</div><span style="font-size:13px;color:var(--g700)">Experiência Vida</span></div>
+      <div class="ec-title">Experiência Saúde ao Vivo: corpo, mente e rotina no dia a dia</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="ebtn btn-ol" style="flex:1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Adicionar ao calendário</button>
+        <div class="ec-att" style="flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>1.535</div>
+      </div>
+    </div>
+    <!-- Card 4 -->
+    <div class="ec">
+      <div class="ec-head">
+        <div class="ec-time">27 de Junho · 14:00</div>
+        <span class="ebadge bp2">Evento presencial</span>
+      </div>
+      <div class="ec-comm"><div class="av-sm" style="background:linear-gradient(135deg,#f093fb,#f5576c)">VF</div><span style="font-size:13px;color:var(--g700)">Vida Fitness</span></div>
+      <div class="ec-title">Vivência Equilíbrio e Bem-estar Especial sobre carreiras e saúde.</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="ebtn btn-ol" style="flex:1" onclick="openBS()">Detalhes do evento</button>
+        <div class="ec-att" style="flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>367</div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <nav class="fnav">
+    <button class="ni" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Club</button>
+    <button class="ni" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Produtos</button>
+    <button class="ni" style="position:relative" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="nbadge"></span>Comunidade</button>
+    <button class="ni active" onclick="go('agenda')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="nbadge"></span>Agenda</button>
+    <button class="ni" onclick="go('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Explorar</button>
+  </nav>
 
+  <!-- TELA 3: Bottom Sheet -->
+  <div class="ov" id="ov" onclick="closeBS()"></div>
+  <div class="bs" id="bs">
+    <div class="bsh"><div class="bsh-bar"></div></div>
+    <div style="display:flex;justify-content:flex-end;padding:0 16px 4px">
+      <button onclick="closeBS()" style="background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div class="bsc">
+      <div class="bs-meta">
+        <span class="bs-date">27 de Junho · 14:00</span>
+        <span class="ebadge bp2">Evento presencial</span>
+      </div>
+      <div class="bs-title">Vivência Equilíbrio e Bem-estar Especial sobre carreiras e saúde.</div>
+      <div class="bs-desc">
+        Vamos nos encontrar ao vivo para trocar ideias, explorar um processo criativo em tempo real e compartilhar aprendizados sem roteiro — do jeito mais autêntico possível.<br><br>
+        Vai ser um espaço aberto pra perguntar, comentar e participar de verdade. Se você curte acompanhar bastidores, ver decisões acontecendo na hora e fazer parte da construção, essa experiência é pra você.<br><br>
+        O evento acontecerá no Centro de Convenções Vida Plena, em São Paulo, com capacidade limitada para garantir qualidade de experiência.
+      </div>
+      <div class="bs-price">4x de R$ 27,90*</div>
+      <div class="bs-price-alt">ou R$ 110,00 à vista</div>
+      <button class="ebtn btn-gn" style="border-radius:14px;font-size:16px;padding:16px" onclick="closeBS();window.location.href='checkout.html'">Comprar agora</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end shell -->
 <script>
-  let toastTimer;
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.transform = 'translateX(-50%) translateY(0)';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(60px)'; }, 2000);
-  }
+function go(s){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));
+  document.getElementById('s-'+s).classList.add('active');
+  document.getElementById('s-'+s).querySelector('.sbody')?.scrollTo(0,0);
+}
+function openBS(){
+  document.getElementById('bs').classList.add('show');
+  document.getElementById('ov').classList.add('show');
+}
+function closeBS(){
+  document.getElementById('bs').classList.remove('show');
+  document.getElementById('ov').classList.remove('show');
+}
 </script>
 </body>
 </html>

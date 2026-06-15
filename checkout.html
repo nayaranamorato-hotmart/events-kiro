@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hotmart Club – Checkout</title>
+<style>
+:root{
+  --green:#00C746;--green-dark:#00a83b;--green-light:#e6faf0;
+  --black:#1a1a1a;--g100:#f5f5f5;--g200:#eeeeee;--g300:#e0e0e0;
+  --g500:#9e9e9e;--g700:#616161;
+  --r:14px;--rs:8px;
+  --sh:0 2px 12px rgba(0,0,0,.08);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:#d0d0d0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:24px 16px}
+.shell{width:375px;height:812px;background:#fff;border-radius:40px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.12);flex-shrink:0;display:flex;flex-direction:column}
+
+.sb{height:44px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.sb-time{font-size:15px;font-weight:700}
+.sb-icons{display:flex;gap:6px;align-items:center}
+
+.screen{flex:1;display:none;flex-direction:column;overflow:hidden;background:#fff}
+.screen.active{display:flex}
+.sbody{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+
+/* ── SHARED BUTTONS ── */
+.btn{width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;border:none;font-family:var(--font);transition:all .2s}
+.btn-gn{background:var(--green);color:#fff}
+.btn-gn:active{background:var(--green-dark)}
+.btn-dk{background:var(--black);color:#fff}
+.btn-dk:active{background:#333}
+
+/* ══ TELA 4: MULTIATRIBUTO ══ */
+.banner4{width:100%;height:200px;background:linear-gradient(160deg,#050a05 0%,#0a1a0a 40%,#112211 100%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:hidden}
+.banner4::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(0,199,70,.18) 0%,transparent 70%)}
+.banner4-text{color:#fff;font-size:30px;font-weight:900;text-align:center;line-height:1;text-transform:uppercase;position:relative;z-index:1}
+.banner4-text span{color:var(--green)}
+.back-btn{position:absolute;top:52px;left:16px;width:36px;height:36px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#fff;z-index:2}
+.flag{position:absolute;top:52px;right:16px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);border-radius:20px;padding:6px 12px;font-size:12px;color:#fff;cursor:pointer;font-family:var(--font);border:none}
+
+.body4{padding:20px 16px 100px}
+.t4-title{font-size:20px;font-weight:800;color:var(--black);margin-bottom:4px;line-height:1.3}
+.t4-author{font-size:13px;color:var(--g500);margin-bottom:16px}
+.dyn-price{font-size:26px;font-weight:800;color:var(--green)}
+.dyn-alt{font-size:13px;color:var(--g500);margin-bottom:22px}
+.sel-label{font-size:14px;font-weight:600;color:var(--black);margin-bottom:10px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.pill{padding:9px 20px;border-radius:50px;font-size:14px;font-weight:600;cursor:pointer;border:2px solid var(--g300);background:#fff;color:var(--black);transition:all .2s;font-family:var(--font)}
+.pill.sel{border-color:var(--black);background:var(--black);color:#fff}
+.det-toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--g200);cursor:pointer}
+.det-toggle span{font-size:15px;font-weight:600}
+.det-body{font-size:13px;color:var(--g700);line-height:1.65;padding:10px 0 14px;border-top:1px solid var(--g200);display:none}
+.det-body.open{display:block}
+.sticky{position:absolute;bottom:0;left:0;right:0;padding:12px 16px 20px;background:#fff;border-top:1px solid var(--g200)}
+.powered{text-align:center;font-size:11px;color:var(--g500);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px}
+.powered b{color:var(--black)}
+
+/* ══ TELA 5: CHECKOUT ══ */
+.chk-header{background:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--g200);flex-shrink:0}
+.chk-thumb{width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,#050a05,#112211);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:var(--green)}
+.chk-info{flex:1}
+.chk-name{font-size:13px;font-weight:600;color:var(--black);line-height:1.3}
+.chk-price{font-size:13px;font-weight:700;color:var(--green)}
+.chk-var{font-size:11px;color:var(--g500);display:flex;align-items:center;gap:4px;margin-top:2px}
+.chg{color:var(--green);font-weight:600;cursor:pointer}
+
+.fsec{padding:16px;border-bottom:1px solid var(--g200)}
+.fsec-t{font-size:15px;font-weight:700;color:var(--black);margin-bottom:14px}
+.fld{margin-bottom:12px}
+.flabel{font-size:12px;color:var(--g500);margin-bottom:5px;display:block}
+.finput{width:100%;padding:12px 14px;border:1.5px solid var(--g300);border-radius:10px;font-size:14px;font-family:var(--font);outline:none;transition:border-color .2s;background:#fff;color:var(--black)}
+.finput:focus{border-color:var(--black)}
+.frow{display:flex;gap:10px}
+.frow .fld{flex:1}
+.fselect{width:100%;padding:12px 14px;border:1.5px solid var(--g300);border-radius:10px;font-size:14px;font-family:var(--font);outline:none;background:#fff;color:var(--black);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23616161' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+.coup-row{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:4px 0}
+.coup-row span{font-size:14px;color:var(--g700);display:flex;align-items:center;gap:8px}
+
+.pay-opts{display:flex;flex-direction:column;gap:10px}
+.pay-opt{border:1.5px solid var(--g300);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.pay-opt.sel{border-color:var(--black)}
+.pay-opt-head{padding:14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.radio{width:18px;height:18px;border:2px solid var(--g300);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.radio.on{border-color:var(--black)}
+.radio.on::after{content:'';width:8px;height:8px;background:var(--black);border-radius:50%}
+.pay-label{font-size:14px;font-weight:600}
+.cicons{display:flex;gap:4px}
+.ci{height:20px;width:30px;border-radius:3px;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
+.visa{background:#1a1f71}
+.master{background:#eb001b}
+.pay-body{padding:0 14px 14px}
+
+.pdet{padding:14px 16px;background:var(--g100);margin:0 16px 16px;border-radius:var(--rs)}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.prow.tot{font-weight:700;font-size:15px;border-top:1px solid var(--g300);padding-top:10px;margin-top:4px}
+.legal{padding:0 16px 16px;font-size:11px;color:var(--g500);line-height:1.65}
+.chk-sticky{position:absolute;bottom:0;left:0;right:0;padding:12px 16px 20px;background:#fff;border-top:1px solid var(--g200)}
+.chk-sticky-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--g500)}
+
+/* ══ TELA 6: APROVADA ══ */
+.appr-header{background:var(--green-light);padding:32px 24px 28px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.check-circle{width:52px;height:52px;border-radius:50%;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.appr-title{font-size:28px;font-weight:800;color:var(--black)}
+.appr-body{padding:20px}
+.appr-desc{font-size:14px;color:var(--g700);line-height:1.65;margin-bottom:20px}
+.receipt{background:var(--g100);border-radius:var(--r);padding:16px;margin-bottom:20px}
+.rrow{padding:10px 0;border-bottom:1px solid var(--g300)}
+.rrow:last-child{border-bottom:none}
+.rlabel{font-size:12px;color:var(--g500);margin-bottom:2px}
+.rval{font-size:14px;font-weight:600;color:var(--black)}
+.rsub{font-size:12px;color:var(--g500)}
+.rsub a{color:var(--green);font-weight:500;text-decoration:none}
+.sum-head{display:flex;justify-content:space-between;margin-bottom:14px}
+.sum-t{font-size:16px;font-weight:700}
+.sum-date{font-size:13px;color:var(--g500)}
+.sum-prod{display:flex;gap:14px;align-items:flex-start}
+.sum-thumb{width:60px;height:60px;border-radius:10px;background:var(--g200);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+.sum-info{flex:1}
+.sum-name{font-size:14px;font-weight:600;color:var(--black);margin-bottom:4px;line-height:1.4}
+.sum-price{font-size:14px;color:var(--black);margin-bottom:4px}
+.sum-code{font-size:12px;color:var(--g500)}
+.help{background:var(--g100);border-radius:var(--r);padding:16px;margin-bottom:20px}
+.help-t{font-size:15px;font-weight:700;margin-bottom:8px}
+.help-p{font-size:13px;color:var(--g700);line-height:1.65}
+.help-p a{color:var(--green);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sb">
+    <span class="sb-time">9:41</span>
+    <div class="sb-icons">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <!-- ══ TELA 4 ══ -->
+  <div class="screen active" id="s4">
+    <div style="position:relative;flex-shrink:0">
+      <div class="banner4">
+        <div class="banner4-text">VIVÊNCIA<br><span>FITNESS</span></div>
+      </div>
+      <button class="back-btn" onclick="window.location.href='index.html'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="flag">🇧🇷 Alterar país ▾</button>
+    </div>
+    <div class="sbody">
+      <div class="body4">
+        <div class="t4-title">Vivência Equilíbrio e Bem-estar Especial sobre carreiras e saúde.</div>
+        <div class="t4-author">Autor: Vida Fitness</div>
+        <div class="dyn-price" id="dp">4x de R$ 27,90*</div>
+        <div class="dyn-alt" id="da">ou R$ 110,00 à vista</div>
+
+        <div class="sel-label">Tipo de ingresso: <span id="tp-label">Plenária</span></div>
+        <div class="pills" id="tp">
+          <button class="pill sel" onclick="selPill('tp',this,'Plenária','4x de R$ 27,90*','ou R$\u00a0110,00 à vista')">Plenária</button>
+          <button class="pill" onclick="selPill('tp',this,'VIP','4x de R$ 55,80*','ou R$\u00a0220,00 à vista')">VIP</button>
+          <button class="pill" onclick="selPill('tp',this,'Black','4x de R$ 114,00*','ou R$\u00a0450,00 à vista')">Black</button>
+        </div>
+
+        <div class="sel-label">Quantidade: <span id="qt-label">Individual</span></div>
+        <div class="pills" id="qt">
+          <button class="pill sel" onclick="selQty(this,'Individual',1)">Individual</button>
+          <button class="pill" onclick="selQty(this,'Grupo (2–5)',0.9)">Grupo</button>
+        </div>
+
+        <div class="det-toggle" onclick="toggleDet()">
+          <span>Detalhes</span>
+          <svg id="det-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="transition:transform .25s"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="det-body" id="det-body">
+          Vamos nos encontrar ao vivo para trocar ideias, explorar um processo criativo em tempo real e compartilhar aprendizados sem roteiro. Espaço aberto para perguntar, comentar e participar de verdade — tudo isso no Centro de Convenções Vida Plena, em São Paulo.
+        </div>
+        <div style="height:4px"></div>
+        <div class="powered"><svg width="16" height="16" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="#FF4D00"/><path d="M10 22l6-12 6 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Powered by <b>hotmart</b></div>
+      </div>
+    </div>
+    <div class="sticky">
+      <button class="btn btn-dk" id="pay-btn" onclick="go5()">Ir para o pagamento · <span id="sticky-price">R$ 110,00</span></button>
+    </div>
+  </div>
+
+  <!-- ══ TELA 5 ══ -->
+  <div class="screen" id="s5">
+    <div class="chk-header">
+      <div class="chk-thumb">VF</div>
+      <div class="chk-info">
+        <div class="chk-name">Vivência Equilíbrio e Bem-estar</div>
+        <div class="chk-price" id="chk-price">4x de R$ 27,90*</div>
+        <div class="chk-var">Tipo: Plenária · Individual <span class="chg" onclick="go4()">Alterar</span></div>
+      </div>
+    </div>
+    <div class="sbody">
+      <!-- Dados pessoais -->
+      <div class="fsec">
+        <div class="fsec-t">Dados pessoais</div>
+        <div class="fld"><label class="flabel">Seu e-mail</label><input class="finput" type="email" placeholder="Digite seu e-mail para receber a cópia"></div>
+        <div class="fld"><label class="flabel">Confirme seu email</label><input class="finput" type="email" placeholder="Digite seu e-mail novamente"></div>
+        <div class="fld"><label class="flabel">Nome completo</label><input class="finput" type="text" placeholder="Digite seu nome completo"></div>
+        <div class="fld"><label class="flabel">CPF/CNPJ</label><input class="finput" type="text" placeholder="Digite o número do seu CPF ou CNPJ"></div>
+      </div>
+      <!-- Cupom -->
+      <div class="fsec">
+        <div class="coup-row" onclick="toggleCoup()">
+          <span>🏷 Tem um cupom de desconto?</span>
+          <svg id="coup-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition:transform .25s"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div id="coup-field" style="display:none;margin-top:10px">
+          <div class="frow">
+            <div class="fld" style="flex:3"><input class="finput" type="text" placeholder="Digite seu cupom"></div>
+            <div class="fld" style="flex:1"><button style="width:100%;height:100%;background:var(--black);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font)">OK</button></div>
+          </div>
+        </div>
+      </div>
+      <!-- Pagamento -->
+      <div class="fsec">
+        <div class="fsec-t">Selecione a forma de pagamento</div>
+        <div class="pay-opts">
+          <!-- Cartão -->
+          <div class="pay-opt sel" id="po-card">
+            <div class="pay-opt-head" onclick="selPay('card')">
+              <div class="radio on" id="r-card"></div>
+              <div class="cicons"><div class="ci visa">VISA</div><div class="ci master">MC</div></div>
+              <div class="pay-label">Cartão de crédito</div>
+            </div>
+            <div class="pay-body" id="pb-card">
+              <div class="fld"><label class="flabel">Número do cartão</label><input class="finput" type="text" placeholder="0000 0000 0000 0000"></div>
+              <div class="frow">
+                <div class="fld"><label class="flabel">Validade</label><input class="finput" type="text" placeholder="MM/AA"></div>
+                <div class="fld"><label class="flabel">CVV</label><input class="finput" type="text" placeholder="3 ou 4 dígitos"></div>
+              </div>
+              <div class="fld"><label class="flabel">Nome no cartão</label><input class="finput" type="text" placeholder="O nome impresso no cartão"></div>
+              <div class="fld"><label class="flabel">Selecione o número de parcelas</label>
+                <select class="fselect"><option>1x R$ 110,00</option><option selected>4x R$ 27,90</option><option>10x R$ 11,50</option></select>
+              </div>
+            </div>
+          </div>
+          <!-- Pix -->
+          <div class="pay-opt" id="po-pix">
+            <div class="pay-opt-head" onclick="selPay('pix')">
+              <div class="radio" id="r-pix"></div>
+              <span style="font-size:20px">⚡</span>
+              <div class="pay-label">Pix</div>
+            </div>
+          </div>
+          <!-- Conta Hotmart -->
+          <div class="pay-opt" id="po-hotmart">
+            <div class="pay-opt-head" onclick="selPay('hotmart')">
+              <div class="radio" id="r-hotmart"></div>
+              <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="#FF4D00"/><path d="M10 22l6-12 6 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="pay-label">Conta Hotmart</div>
+            </div>
+          </div>
+          <!-- Boleto -->
+          <div class="pay-opt" id="po-boleto">
+            <div class="pay-opt-head" onclick="selPay('boleto')">
+              <div class="radio" id="r-boleto"></div>
+              <span style="font-size:18px">📄</span>
+              <div class="pay-label">Boleto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Detalhes da compra -->
+      <div style="padding:16px">
+        <div class="fsec-t" style="margin-bottom:12px">Detalhes da compra</div>
+        <div class="pdet">
+          <div class="prow"><span>Vivência Equilíbrio e Bem-estar</span></div>
+          <div class="prow"><span>Tipo</span><span>Plenária · Individual</span></div>
+          <div class="prow tot"><span>Total</span><span>4x R$ 27,90</span></div>
+        </div>
+      </div>
+      <div class="legal">
+        "Tem dúvidas sobre o produto? Entre em contato com nossa Central de Suporte. Caso não consiga finalizar esta compra? Acesse nossa Central de Atendimento, que estamos aqui para ajudar. Ao clicar em "Comprar agora", você concorda com os Termos de Uso da Hotmart e está ciente de que o produtor é responsável legal pela entrega e qualidade deste produto. Saiba mais sobre sua compra."
+      </div>
+      <div style="height:80px"></div>
+    </div>
+    <div class="chk-sticky">
+      <button class="btn btn-gn" onclick="go6()">Comprar agora · R$ 110,00</button>
+    </div>
+  </div>
+
+  <!-- ══ TELA 6 ══ -->
+  <div class="screen" id="s6">
+    <div class="sbody">
+      <div class="appr-header">
+        <div class="check-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="appr-title">Compra aprovada!</div>
+      </div>
+      <div class="appr-body">
+        <p class="appr-desc">Você receberá as informações sobre seu(s) produto(s) no e-mail que usou para fazer a compra. Lembre-se de conferir sua caixa de spam.</p>
+        <button class="btn btn-gn" style="margin-bottom:20px" onclick="window.location.href='evento.html'">Acessar produto</button>
+        <div class="receipt">
+          <div class="rrow">
+            <div class="rlabel">E-mail</div>
+            <div class="rval">usuario@email.com</div>
+            <div class="rsub"><a href="#">Seu e-mail está incorreto? Entre em contato com o nosso Suporte</a></div>
+          </div>
+        </div>
+        <div class="sum-head">
+          <div class="sum-t">Resumo da compra</div>
+          <div class="sum-date">05/06/2026</div>
+        </div>
+        <div class="sum-prod" style="margin-bottom:20px">
+          <div class="sum-thumb">🎫</div>
+          <div class="sum-info">
+            <div class="sum-name">Vivência Equilíbrio e Bem-estar Especial sobre carreiras e saúde.</div>
+            <div class="sum-price">R$ 110,00</div>
+            <div class="sum-code">Código da transação: HP0964786981</div>
+          </div>
+        </div>
+        <div class="help">
+          <div class="help-t">Precisa de ajuda?</div>
+          <p class="help-p">Se precisar de ajuda com o produto que você comprou, entre em contato com o(a) produtor(a).<br>Para problemas com acesso ao produto, visualize suas compras em: <a href="#">consumer.hotmart.com</a></p>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- shell -->
+<script>
+// pill selection
+let curTp='Plenária', curQty=1, baseP={p:'4x de R$ 27,90*',a:'ou R$ 110,00 à vista',raw:110};
+const prices={
+  'Plenária':{p:'4x de R$ 27,90*',a:'ou R$ 110,00 à vista',raw:110},
+  'VIP':{p:'4x de R$ 55,80*',a:'ou R$ 220,00 à vista',raw:220},
+  'Black':{p:'4x de R$ 114,00*',a:'ou R$ 450,00 à vista',raw:450}
+};
+function selPill(g,el,label,p,a){
+  document.querySelectorAll('#'+g+' .pill').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('tp-label').textContent=label;
+  curTp=label; baseP=prices[label]||prices['Plenária'];
+  updatePrice();
+}
+function selQty(el,label,mult){
+  document.querySelectorAll('#qt .pill').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('qt-label').textContent=label;
+  curQty=mult; updatePrice();
+}
+function updatePrice(){
+  const raw=Math.round(baseP.raw*curQty*10)/10;
+  const p4=Math.round(raw/4*100)/100;
+  document.getElementById('dp').textContent='4x de R$ '+p4.toFixed(2)+'*';
+  document.getElementById('da').textContent='ou R$ '+raw.toFixed(2)+' à vista';
+  document.getElementById('sticky-price').textContent='R$ '+raw.toFixed(2);
+}
+function toggleDet(){
+  const b=document.getElementById('det-body');
+  const c=document.getElementById('det-chev');
+  b.classList.toggle('open');
+  c.style.transform=b.classList.contains('open')?'rotate(180deg)':'';
+}
+function toggleCoup(){
+  const f=document.getElementById('coup-field');
+  const c=document.getElementById('coup-chev');
+  const open=f.style.display==='block';
+  f.style.display=open?'none':'block';
+  c.style.transform=open?'':'rotate(180deg)';
+}
+function selPay(id){
+  ['card','pix','hotmart','boleto'].forEach(k=>{
+    document.getElementById('po-'+k).classList.remove('sel');
+    document.getElementById('r-'+k).classList.remove('on');
+    const pb=document.getElementById('pb-'+k);
+    if(pb) pb.style.display='none';
+  });
+  document.getElementById('po-'+id).classList.add('sel');
+  document.getElementById('r-'+id).classList.add('on');
+  const pb=document.getElementById('pb-'+id);
+  if(pb) pb.style.display='block';
+}
+// Initially show card body
+document.getElementById('pb-card').style.display='block';
+
+function go4(){
+  document.getElementById('s5').classList.remove('active');
+  document.getElementById('s4').classList.add('active');
+}
+function go5(){
+  document.getElementById('s4').classList.remove('active');
+  document.getElementById('s5').classList.add('active');
+  document.getElementById('chk-price').textContent=document.getElementById('dp').textContent;
+}
+function go6(){
+  document.getElementById('s5').classList.remove('active');
+  document.getElementById('s6').classList.add('active');
+  document.getElementById('s6').querySelector('.sbody').scrollTop=0;
+}
+</script>
+</body>
+</html>

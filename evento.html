@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hotmart Club – Evento</title>
+<style>
+:root{
+  --green:#00C746;--green-dark:#00a83b;--green-light:#e6faf0;
+  --black:#1a1a1a;--g100:#f5f5f5;--g200:#eeeeee;--g300:#e0e0e0;
+  --g500:#9e9e9e;--g700:#616161;
+  --r:14px;--rs:8px;
+  --sh:0 2px 12px rgba(0,0,0,.08);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:#d0d0d0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:24px 16px}
+.shell{width:375px;height:812px;background:#fff;border-radius:40px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.12);flex-shrink:0;display:flex;flex-direction:column}
+
+.sb{height:44px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.sb-time{font-size:15px;font-weight:700}
+.sb-icons{display:flex;gap:6px;align-items:center}
+
+.screen{flex:1;display:none;flex-direction:column;overflow:hidden;background:#fff}
+.screen.active{display:flex}
+.sbody{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+
+/* ── Event Cover ── */
+.ev-cover{width:100%;height:220px;background:linear-gradient(160deg,#040c04 0%,#0a1a0a 50%,#112511 100%);position:relative;flex-shrink:0;display:flex;align-items:flex-end;overflow:hidden}
+.ev-cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(0,199,70,.2) 0%,transparent 65%)}
+.ev-cover-bottom{padding:16px;width:100%;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 100%);position:relative;z-index:1}
+.ev-cover-logo{font-size:28px;font-weight:900;color:#fff;letter-spacing:-.5px}
+.ev-cover-logo b{color:var(--green)}
+.ev-back{position:absolute;top:52px;left:16px;width:36px;height:36px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#fff;z-index:2}
+.ev-menu{position:absolute;top:52px;right:16px;width:36px;height:36px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#fff;z-index:2}
+
+.ev-page-head{padding:16px;border-bottom:1px solid var(--g200);flex-shrink:0}
+.ev-title{font-size:20px;font-weight:800;color:var(--black);margin-bottom:8px}
+.ev-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--g500);margin-bottom:14px;flex-wrap:wrap}
+.ev-meta span{display:flex;align-items:center;gap:4px}
+.ev-actions{display:flex;gap:8px}
+.ev-btn{flex:1;padding:10px 8px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;border:1.5px solid var(--g300);background:#fff;color:var(--black);display:flex;align-items:center;justify-content:center;gap:5px;font-family:var(--font)}
+.ev-btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.ev-btn-primary:active{background:var(--green-dark)}
+.ev-btn:active{background:var(--g100)}
+
+.ev-tabs{display:flex;border-bottom:1px solid var(--g200);flex-shrink:0}
+.ev-tab{flex:1;padding:12px;text-align:center;font-size:14px;font-weight:600;color:var(--g500);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .2s;font-family:var(--font)}
+.ev-tab.active{color:var(--black);border-bottom-color:var(--black)}
+
+/* Tabs content */
+.tab-panel{display:none;padding-bottom:20px}
+.tab-panel.active{display:block}
+
+.ev-sec{padding:20px 16px;border-bottom:1px solid var(--g200)}
+.ev-sec-t{font-size:16px;font-weight:700;color:var(--black);margin-bottom:12px}
+.about-p{font-size:14px;color:var(--g700);line-height:1.7}
+.about-more{color:var(--green);font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;display:inline-block;border:none;background:none;font-family:var(--font)}
+
+/* Materiais preview cards */
+.mat-prev{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--g200)}
+.mat-prev:last-child{border-bottom:none}
+.mat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.mpdf{background:#fff0f0}
+.myt{background:#fff3e0}
+.mlnk{background:#e8f5e9}
+.mat-info{flex:1}
+.mat-name{font-size:14px;font-weight:600;color:var(--black);margin-bottom:2px}
+.mat-meta{font-size:12px;color:var(--g500)}
+.mat-action{width:36px;height:36px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:var(--black);flex-shrink:0;font-size:16px}
+
+/* Program */
+.day-hdr{font-size:12px;font-weight:700;color:var(--g500);letter-spacing:1px;text-transform:uppercase;margin:20px 0 10px;padding:0 16px}
+.sess{background:#fff;border:1.5px solid var(--g200);border-radius:var(--r);margin:0 16px 10px;overflow:hidden;transition:all .2s}
+.sess.exp{border-color:var(--green)}
+.sess-head{padding:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start}
+.sess-left{flex:1}
+.sess-time{font-size:12px;color:var(--g500);margin-bottom:4px;font-weight:500}
+.sess-title{font-size:14px;font-weight:700;color:var(--black);line-height:1.35;margin-bottom:8px}
+.spkrs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.spk-av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:700;flex-shrink:0}
+.spk-nm{font-size:12px;color:var(--g700)}
+.chev{color:var(--g500);transition:transform .25s;flex-shrink:0;margin-top:2px}
+.chev.open{transform:rotate(180deg)}
+.sess-body{padding:0 14px 14px;border-top:1px solid var(--g200);display:none}
+.sess-body.open{display:block}
+.sess-desc{font-size:13px;color:var(--g700);line-height:1.65;margin-bottom:12px;padding-top:12px}
+.sess-det-btn{font-size:13px;font-weight:600;color:var(--green);background:none;border:none;cursor:pointer;padding:8px 0;font-family:var(--font)}
+
+.show-all{background:none;border:1.5px solid var(--g300);width:calc(100% - 32px);margin:8px 16px 16px;padding:12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--black);cursor:pointer;font-family:var(--font)}
+
+/* Full materiais list */
+.mat-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--g200)}
+.mat-item:last-child{border-bottom:none}
+
+/* ── OVERLAYS ── */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.show{opacity:1;pointer-events:all}
+.bs{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;z-index:51;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);max-height:92%;overflow-y:auto;scrollbar-width:none}
+.bs::-webkit-scrollbar{display:none}
+.bs.show{transform:translateY(0)}
+.bsh{display:flex;justify-content:center;padding:12px 0 8px}
+.bsh-bar{width:36px;height:4px;background:var(--g300);border-radius:2px}
+.bsc{padding:8px 20px 32px}
+.bs-title{font-size:18px;font-weight:800;color:var(--black);margin-bottom:6px;line-height:1.35}
+.bs-time{font-size:13px;color:var(--g500);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.bs-loc{font-size:13px;color:var(--green);font-weight:600;margin-bottom:14px}
+.bs-desc{font-size:14px;color:var(--g700);line-height:1.65;margin-bottom:18px}
+.bs-sec{font-size:15px;font-weight:700;color:var(--black);margin-bottom:12px}
+.part-card{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--g200)}
+.part-card:last-child{border-bottom:none}
+.part-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;flex-shrink:0}
+.part-info{flex:1}
+.part-name{font-size:15px;font-weight:700;color:var(--black);margin-bottom:2px}
+.part-role{font-size:12px;color:var(--green);font-weight:600;margin-bottom:4px}
+.part-bio{font-size:12px;color:var(--g700);line-height:1.5}
+
+/* Ticket sheet */
+.tkt-card{background:#fff;border:1.5px solid var(--g200);border-radius:16px;padding:20px;margin-bottom:14px}
+.tkt-qr-box{width:140px;height:140px;background:var(--g100);border-radius:12px;margin:14px auto;display:flex;align-items:center;justify-content:center}
+.tkt-name{text-align:center;font-size:15px;font-weight:700;color:var(--black);margin-bottom:4px}
+.tkt-type{text-align:center;font-size:12px;color:var(--g500)}
+.tkt-id{text-align:center;font-size:11px;color:var(--g300);margin-top:4px}
+
+.btn-close{width:100%;padding:14px;border-radius:12px;background:var(--black);color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font)}
+.btn-close:active{background:#333}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sb">
+    <span class="sb-time">9:41</span>
+    <div class="sb-icons">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <!-- TELA 7/8/9 single screen with tabs -->
+  <div class="screen active" id="s-evento">
+    <!-- Cover -->
+    <div class="ev-cover">
+      <button class="ev-back" onclick="window.location.href='checkout.html'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="ev-menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      </button>
+      <div class="ev-cover-bottom">
+        <div class="ev-cover-logo">Hotmart <b>Spark</b></div>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="ev-page-head">
+      <div class="ev-title">Hotmart Spark</div>
+      <div class="ev-meta">
+        <span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          31 de março de 2026
+        </span>
+        <span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Community Creators Academy · SP
+        </span>
+      </div>
+      <div class="ev-actions">
+        <button class="ev-btn ev-btn-primary" onclick="openBS('bs-ingresso')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M2 9a3 3 0 0 1 0-6h20a3 3 0 0 1 0 6v2a3 3 0 0 0 0 6H2a3 3 0 0 0 0-6V9z"/></svg>
+          Mostrar ingressos (3)
+        </button>
+        <button class="ev-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Calendário
+        </button>
+        <button class="ev-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Localização
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="ev-tabs">
+      <button class="ev-tab active" onclick="switchTab('inicio',this)">Início</button>
+      <button class="ev-tab" onclick="switchTab('materiais',this)">Materiais</button>
+      <button class="ev-tab" onclick="switchTab('programacao',this)">Programação</button>
+    </div>
+
+    <div class="sbody">
+      <!-- ── TAB INÍCIO ── -->
+      <div class="tab-panel active" id="tp-inicio">
+        <div class="ev-sec">
+          <div class="ev-sec-t">Sobre</div>
+          <p class="about-p" id="about-short">Prepare-se para uma experiência única e transformadora. O Hotmart Spark é um evento presencial imersivo criado para quem quer dominar, na prática, as ferramentas mais avançadas de criação e monetização digital. <span id="about-dots">...</span></p>
+          <div id="about-extra" style="display:none">
+            <p class="about-p" style="margin-top:8px">Durante dois dias intensos, você vai aprender com os maiores especialistas em produtos digitais do Brasil — criadores que já faturaram milhões e estão dispostos a compartilhar tudo o que sabem, sem filtro.</p>
+            <p class="about-p" style="margin-top:8px">O evento acontece no espaço Community Creators Academy, em São Paulo, com turmas reduzidas para garantir atenção individualizada e networking de verdade.</p>
+          </div>
+          <button class="about-more" id="about-btn" onclick="toggleAbout()">Mostrar mais</button>
+        </div>
+
+        <!-- Materiais preview -->
+        <div class="ev-sec">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="ev-sec-t" style="margin:0">Materiais</div>
+            <button style="font-size:13px;color:var(--green);font-weight:600;background:none;border:none;cursor:pointer;font-family:var(--font)" onclick="switchTab('materiais',document.querySelectorAll('.ev-tab')[1])">Tudo (12) →</button>
+          </div>
+          <div class="mat-prev">
+            <div class="mat-icon mpdf">📄</div>
+            <div class="mat-info"><div class="mat-name">Guia do Participante</div><div class="mat-meta">PDF · 2.4mb</div></div>
+            <button class="mat-action">↓</button>
+          </div>
+          <div class="mat-prev">
+            <div class="mat-icon myt">▶</div>
+            <div class="mat-info"><div class="mat-name">Vídeo de Boas-vindas</div><div class="mat-meta">Link YouTube</div></div>
+            <button class="mat-action">↗</button>
+          </div>
+        </div>
+
+        <!-- Programação preview -->
+        <div class="ev-sec" style="border-bottom:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <div class="ev-sec-t" style="margin:0">Programação</div>
+            <button style="font-size:13px;color:var(--green);font-weight:600;background:none;border:none;cursor:pointer;font-family:var(--font)" onclick="switchTab('programacao',document.querySelectorAll('.ev-tab')[2])">Ver tudo →</button>
+          </div>
+          <!-- Preview sessions -->
+          <div class="sess" onclick="switchTab('programacao',document.querySelectorAll('.ev-tab')[2])">
+            <div class="sess-head">
+              <div class="sess-left">
+                <div class="sess-time">9h00 · SÁB 10</div>
+                <div class="sess-title">Abertura Oficial – Como a criação digital mudou tudo</div>
+                <div class="spkrs"><div class="spk-av">JM</div><span class="spk-nm">João Menezes</span></div>
+              </div>
+              <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+          <div class="sess" onclick="switchTab('programacao',document.querySelectorAll('.ev-tab')[2])">
+            <div class="sess-head">
+              <div class="sess-left">
+                <div class="sess-time">11h00 · SÁB 10</div>
+                <div class="sess-title">Escala no Digital: Da Primeira Venda ao Primeiro Milhão</div>
+                <div class="spkrs"><div class="spk-av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">LC</div><span class="spk-nm">Laura Carvalho</span></div>
+              </div>
+              <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+
+      <!-- ── TAB MATERIAIS ── -->
+      <div class="tab-panel" id="tp-materiais">
+        <div style="padding:16px 0">
+          <div class="mat-item">
+            <div class="mat-icon mpdf" style="margin:0 0 0 16px">📄</div>
+            <div class="mat-info"><div class="mat-name">Guia do Participante</div><div class="mat-meta">PDF · 2.4mb</div></div>
+            <button class="mat-action" style="margin-right:16px">↓</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon myt" style="margin:0 0 0 16px">▶</div>
+            <div class="mat-info"><div class="mat-name">Vídeo de Boas-vindas</div><div class="mat-meta">Link YouTube</div></div>
+            <button class="mat-action" style="margin-right:16px">↗</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mpdf" style="margin:0 0 0 16px">📄</div>
+            <div class="mat-info"><div class="mat-name">Cronograma Completo</div><div class="mat-meta">PDF · 1.2mb</div></div>
+            <button class="mat-action" style="margin-right:16px">↓</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mlnk" style="margin:0 0 0 16px">🔗</div>
+            <div class="mat-info"><div class="mat-name">Comunidade Exclusiva no Discord</div><div class="mat-meta">Link externo</div></div>
+            <button class="mat-action" style="margin-right:16px">↗</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mpdf" style="margin:0 0 0 16px">📄</div>
+            <div class="mat-info"><div class="mat-name">Mapa do Evento</div><div class="mat-meta">PDF · 0.9mb</div></div>
+            <button class="mat-action" style="margin-right:16px">↓</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon myt" style="margin:0 0 0 16px">▶</div>
+            <div class="mat-info"><div class="mat-name">Palestra: Monetização de Conteúdo</div><div class="mat-meta">Link YouTube</div></div>
+            <button class="mat-action" style="margin-right:16px">↗</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mpdf" style="margin:0 0 0 16px">📄</div>
+            <div class="mat-info"><div class="mat-name">Workbook de Estratégias Digitais</div><div class="mat-meta">PDF · 3.8mb</div></div>
+            <button class="mat-action" style="margin-right:16px">↓</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mlnk" style="margin:0 0 0 16px">🔗</div>
+            <div class="mat-info"><div class="mat-name">Playlist Oficial Hotmart Spark</div><div class="mat-meta">Link externo · Spotify</div></div>
+            <button class="mat-action" style="margin-right:16px">↗</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mpdf" style="margin:0 0 0 16px">📄</div>
+            <div class="mat-info"><div class="mat-name">Certificado de Participação</div><div class="mat-meta">PDF · 0.5mb</div></div>
+            <button class="mat-action" style="margin-right:16px">↓</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon myt" style="margin:0 0 0 16px">▶</div>
+            <div class="mat-info"><div class="mat-name">Entrevista Exclusiva: Bastidores</div><div class="mat-meta">Link YouTube</div></div>
+            <button class="mat-action" style="margin-right:16px">↗</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mpdf" style="margin:0 0 0 16px">📄</div>
+            <div class="mat-info"><div class="mat-name">Política de Cancelamento e Reembolso</div><div class="mat-meta">PDF · 0.3mb</div></div>
+            <button class="mat-action" style="margin-right:16px">↓</button>
+          </div>
+          <div class="mat-item">
+            <div class="mat-icon mlnk" style="margin:0 0 0 16px">🔗</div>
+            <div class="mat-info"><div class="mat-name">FAQ do Evento</div><div class="mat-meta">Link externo</div></div>
+            <button class="mat-action" style="margin-right:16px">↗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB PROGRAMAÇÃO ── -->
+      <div class="tab-panel" id="tp-programacao">
+        <div class="day-hdr">SÁB 10</div>
+
+        <div class="sess" id="s1">
+          <div class="sess-head" onclick="toggleSess('s1')">
+            <div class="sess-left">
+              <div class="sess-time">9h00 · Palco Principal</div>
+              <div class="sess-title">Abertura Oficial – Como a criação digital mudou tudo</div>
+              <div class="spkrs"><div class="spk-av">JM</div><span class="spk-nm">João Menezes</span></div>
+            </div>
+            <svg class="chev" id="chev-s1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s1">
+            <p class="sess-desc">Palestra de abertura que contextualiza a revolução da criação digital, os números do mercado e o que esperar dos próximos dois dias de imersão total.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao1')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <div class="sess" id="s2">
+          <div class="sess-head" onclick="toggleSess('s2')">
+            <div class="sess-left">
+              <div class="sess-time">11h00 · Palco Principal</div>
+              <div class="sess-title">Escala no Digital: Da Primeira Venda ao Primeiro Milhão</div>
+              <div class="spkrs"><div class="spk-av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">LC</div><span class="spk-nm">Laura Carvalho</span></div>
+            </div>
+            <svg class="chev" id="chev-s2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s2">
+            <p class="sess-desc">Case real de como escalar um produto digital do zero, passando por tráfego pago, audiência orgânica e parcerias estratégicas.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao1')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <div class="sess" id="s3">
+          <div class="sess-head" onclick="toggleSess('s3')">
+            <div class="sess-left">
+              <div class="sess-time">14h00 · Arena Makers</div>
+              <div class="sess-title">IA na Criação de Conteúdo: O Futuro é Agora</div>
+              <div class="spkrs">
+                <div class="spk-av" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">RC</div><span class="spk-nm">Rafael Costa</span>
+                <div class="spk-av" style="background:linear-gradient(135deg,#fa709a,#fee140);margin-left:4px">AM</div><span class="spk-nm">Ana Mota</span>
+              </div>
+            </div>
+            <svg class="chev" id="chev-s3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s3">
+            <p class="sess-desc">Como utilizar inteligência artificial para criar cursos, e-books, scripts e conteúdo de marketing em uma fração do tempo.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao1')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <div class="sess" id="s4">
+          <div class="sess-head" onclick="toggleSess('s4')">
+            <div class="sess-left">
+              <div class="sess-time">17h00 · Palco Principal</div>
+              <div class="sess-title">Comunidade que Compra: Construindo Audiência Fiel</div>
+              <div class="spkrs"><div class="spk-av" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">PB</div><span class="spk-nm">Paula Borges</span></div>
+            </div>
+            <svg class="chev" id="chev-s4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s4">
+            <p class="sess-desc">Estratégias práticas para nutrir comunidades que convertem: engajamento, conteúdo de valor e gatilhos de compra orgânicos.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao1')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <div class="day-hdr">DOM 11</div>
+
+        <div class="sess" id="s5">
+          <div class="sess-head" onclick="toggleSess('s5')">
+            <div class="sess-left">
+              <div class="sess-time">9h30 · Palco Principal</div>
+              <div class="sess-title">Produto Premium: Como Precificar e Posicionar</div>
+              <div class="spkrs"><div class="spk-av" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)">MR</div><span class="spk-nm">Marcos Ribeiro</span></div>
+            </div>
+            <svg class="chev" id="chev-s5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s5">
+            <p class="sess-desc">Como criar e vender produtos de alto valor sem medo de perder clientes — estratégia de posicionamento premium no mercado digital.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao2')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <div class="sess" id="s6">
+          <div class="sess-head" onclick="toggleSess('s6')">
+            <div class="sess-left">
+              <div class="sess-time">11h30 · Arena Makers</div>
+              <div class="sess-title">Workshop Prático: Criando Seu Primeiro Infoproduto</div>
+              <div class="spkrs">
+                <div class="spk-av" style="background:linear-gradient(135deg,#ff9a9e,#fad0c4)">TS</div><span class="spk-nm">Tais Santos</span>
+                <div class="spk-av" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);margin-left:4px">DL</div><span class="spk-nm">Diego Lima</span>
+              </div>
+            </div>
+            <svg class="chev" id="chev-s6" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s6">
+            <p class="sess-desc">Mãos na massa: você vai sair do workshop com a estrutura completa do seu primeiro produto digital, validado e pronto para lançar.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao2')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <div class="sess" id="s7">
+          <div class="sess-head" onclick="toggleSess('s7')">
+            <div class="sess-left">
+              <div class="sess-time">16h00 · Palco Principal</div>
+              <div class="sess-title">Encerramento: Os 3 Passos para Começar Amanhã</div>
+              <div class="spkrs"><div class="spk-av">JM</div><span class="spk-nm">João Menezes</span></div>
+            </div>
+            <svg class="chev" id="chev-s7" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="sess-body" id="sb-s7">
+            <p class="sess-desc">Palestra de encerramento com um plano de ação claro e acionável para sair do evento e já começar a construir sua presença digital.</p>
+            <button class="sess-det-btn" onclick="openBS('bs-sessao2')">Mais detalhes</button>
+          </div>
+        </div>
+
+        <button class="show-all">Mostrar tudo</button>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── OVERLAYS ── -->
+  <div class="ov" id="ov-ingresso" onclick="closeBS('bs-ingresso')"></div>
+  <div class="ov" id="ov-sessao1" onclick="closeBS('bs-sessao1')"></div>
+  <div class="ov" id="ov-sessao2" onclick="closeBS('bs-sessao2')"></div>
+
+  <!-- BS: Ingressos (Tela 7 → QR) -->
+  <div class="bs" id="bs-ingresso">
+    <div class="bsh"><div class="bsh-bar"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px">
+      <span style="font-size:20px;font-weight:800;color:var(--black)">Seus ingressos</span>
+      <button onclick="closeBS('bs-ingresso')" style="background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div class="bsc" style="padding-top:0">
+      <!-- Ticket 1 -->
+      <div class="tkt-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:12px;color:var(--g500)">Ingresso #1</div>
+          <span style="font-size:11px;font-weight:700;color:var(--green);background:var(--green-light);padding:3px 8px;border-radius:20px">Plenária</span>
+        </div>
+        <div class="tkt-qr-box">
+          <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+            <rect x="5" y="5" width="35" height="35" rx="4" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+            <rect x="15" y="15" width="15" height="15" fill="#1a1a1a"/>
+            <rect x="60" y="5" width="35" height="35" rx="4" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+            <rect x="70" y="15" width="15" height="15" fill="#1a1a1a"/>
+            <rect x="5" y="60" width="35" height="35" rx="4" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+            <rect x="15" y="70" width="15" height="15" fill="#1a1a1a"/>
+            <rect x="60" y="60" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="75" y="60" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="60" y="75" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="75" y="75" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="87" y="60" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="87" y="87" width="8" height="8" fill="#1a1a1a"/>
+          </svg>
+        </div>
+        <div class="tkt-name">Nayara Namorato</div>
+        <div class="tkt-type">Plenária · Hotmart Spark 2026</div>
+        <div class="tkt-id">ID: HSP2026-00142</div>
+      </div>
+      <!-- Ticket 2 -->
+      <div class="tkt-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:12px;color:var(--g500)">Ingresso #2</div>
+          <span style="font-size:11px;font-weight:700;color:var(--green);background:var(--green-light);padding:3px 8px;border-radius:20px">Plenária</span>
+        </div>
+        <div class="tkt-qr-box">
+          <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+            <rect x="5" y="5" width="35" height="35" rx="4" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+            <rect x="15" y="15" width="15" height="15" fill="#1a1a1a"/>
+            <rect x="60" y="5" width="35" height="35" rx="4" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+            <rect x="70" y="15" width="15" height="15" fill="#1a1a1a"/>
+            <rect x="5" y="60" width="35" height="35" rx="4" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+            <rect x="15" y="70" width="15" height="15" fill="#1a1a1a"/>
+            <rect x="60" y="60" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="87" y="60" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="60" y="87" width="8" height="8" fill="#1a1a1a"/>
+            <rect x="75" y="75" width="20" height="8" fill="#1a1a1a"/>
+          </svg>
+        </div>
+        <div class="tkt-name">Convidado(a)</div>
+        <div class="tkt-type">Plenária · Hotmart Spark 2026</div>
+        <div class="tkt-id">ID: HSP2026-00143</div>
+      </div>
+      <button class="btn-close" onclick="closeBS('bs-ingresso')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- BS: Sessão 1 (Tela 10) -->
+  <div class="bs" id="bs-sessao1">
+    <div class="bsh"><div class="bsh-bar"></div></div>
+    <div style="display:flex;justify-content:flex-end;padding:0 20px 4px">
+      <button onclick="closeBS('bs-sessao1')" style="background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div class="bsc" style="padding-top:0">
+      <div class="bs-time">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        9h00 – 10h30
+      </div>
+      <div class="bs-loc">📍 Palco Principal</div>
+      <div class="bs-title">Abertura Oficial – Como a criação digital mudou tudo</div>
+      <div class="bs-desc">Uma palestra provocadora que contextualiza onde estamos na revolução digital. João Menezes vai apresentar os dados mais recentes do mercado de produtos digitais no Brasil e no mundo, e como qualquer pessoa com conhecimento pode monetizar sua expertise. Prepare-se para sair desta sessão com a mentalidade completamente transformada.</div>
+      <div class="bs-sec">Participantes</div>
+      <div class="part-card">
+        <div class="part-av" style="background:linear-gradient(135deg,#667eea,#764ba2)">JM</div>
+        <div class="part-info">
+          <div class="part-name">João Menezes</div>
+          <div class="part-role">CEO & Fundador · Hotmart</div>
+          <div class="part-bio">Empreendedor serial com mais de 15 anos no mercado digital. Responsável por escalar a Hotmart para mais de 35 países e conectar mais de 2 milhões de criadores ao redor do mundo.</div>
+        </div>
+      </div>
+      <div class="part-card">
+        <div class="part-av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">LC</div>
+        <div class="part-info">
+          <div class="part-name">Laura Carvalho</div>
+          <div class="part-role">CMO · Hotmart</div>
+          <div class="part-bio">Especialista em growth e marketing digital, Laura liderou campanhas que geraram mais de R$500M em vendas de produtos digitais nos últimos 3 anos.</div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <button class="btn-close" onclick="closeBS('bs-sessao1')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BS: Sessão 2 -->
+  <div class="bs" id="bs-sessao2">
+    <div class="bsh"><div class="bsh-bar"></div></div>
+    <div style="display:flex;justify-content:flex-end;padding:0 20px 4px">
+      <button onclick="closeBS('bs-sessao2')" style="background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div class="bsc" style="padding-top:0">
+      <div class="bs-time">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        9h30 – 11h00
+      </div>
+      <div class="bs-loc">📍 Palco Principal</div>
+      <div class="bs-title">Produto Premium: Como Precificar e Posicionar</div>
+      <div class="bs-desc">Aprenda a criar produtos de alto valor e vencer o medo de cobrar mais caro. Marcos vai compartilhar os bastidores de como posicionou seu produto de R$97 para R$3.500 sem perder clientes — e duplicou o faturamento no processo.</div>
+      <div class="bs-sec">Participantes</div>
+      <div class="part-card">
+        <div class="part-av" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)">MR</div>
+        <div class="part-info">
+          <div class="part-name">Marcos Ribeiro</div>
+          <div class="part-role">Estrategista Digital · Creator Academy</div>
+          <div class="part-bio">Consultor de posicionamento com mais de 8 anos de experiência, Marcos já ajudou mais de 400 criadores a reposicionar seus produtos e aumentar o ticket médio em 3x.</div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <button class="btn-close" onclick="closeBS('bs-sessao2')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- shell -->
+<script>
+function switchTab(id,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ev-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tp-'+id).classList.add('active');
+  el.classList.add('active');
+  document.querySelector('.sbody').scrollTop=0;
+}
+function toggleAbout(){
+  const ex=document.getElementById('about-extra');
+  const btn=document.getElementById('about-btn');
+  const dots=document.getElementById('about-dots');
+  const open=ex.style.display==='block';
+  ex.style.display=open?'none':'block';
+  dots.style.display=open?'inline':'none';
+  btn.textContent=open?'Mostrar mais':'Mostrar menos';
+}
+function toggleSess(id){
+  const sess=document.getElementById(id);
+  const body=document.getElementById('sb-'+id);
+  const chev=document.getElementById('chev-'+id);
+  const open=body.classList.contains('open');
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+  sess.classList.toggle('exp');
+}
+function openBS(id){
+  document.getElementById(id).classList.add('show');
+  const ovId='ov-'+id.replace('bs-','');
+  const ov=document.getElementById(ovId);
+  if(ov) ov.classList.add('show');
+}
+function closeBS(id){
+  document.getElementById(id).classList.remove('show');
+  const ovId='ov-'+id.replace('bs-','');
+  const ov=document.getElementById(ovId);
+  if(ov) ov.classList.remove('show');
+}
+</script>
+</body>
+</html>
